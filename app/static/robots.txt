@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+Allow: /dashboard
+Allow: /tools
+Allow: /chat
+Allow: /static/
+Allow: /api/scans
+
+# Disallow sensitive API endpoints
+Disallow: /api/scan
+Disallow: /api/scan-status/
+Disallow: /api/direct-nmap-scan
+Disallow: /api/web-scan
+Disallow: /api/exploit-scan
+Disallow: /api/tool-results/
+Disallow: /api/chat
+Disallow: /api/test-ai
+
+# Disallow dynamic scan results (they contain sensitive data)
+Disallow: /scan/
+Disallow: /results/
+
+# Allow sitemap
+Sitemap: /sitemap.xml
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 1

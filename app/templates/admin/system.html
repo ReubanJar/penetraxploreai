@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}System Information - Admin - PenetraXploreAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-gear"></i>
+                    System Information
+                </h1>
+                <div class="admin-actions">
+                    <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        System Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong>Server Time:</strong>
+                                <span class="text-muted">{{ system_info.server_time }}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Platform:</strong>
+                                <span class="text-muted">{{ system_info.platform }}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Python Version:</strong>
+                                <span class="text-muted">{{ system_info.python_version.split()[0] }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong>Database:</strong>
+                                <span class="text-muted">{{ system_info.database_url.split('://')[0].upper() }}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>AI Model:</strong>
+                                <span class="text-muted">{{ system_info.ai_model }}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Ollama Server:</strong>
+                                <span class="text-muted">{{ system_info.ollama_url }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-sliders"></i>
+                        Configuration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-medium">Database URL</td>
+                                    <td class="text-muted font-monospace">{{ system_info.database_url }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Ollama Base URL</td>
+                                    <td class="text-muted font-monospace">{{ system_info.ollama_url }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">AI Model</td>
+                                    <td class="text-muted font-monospace">{{ system_info.ai_model }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Python Version</td>
+                                    <td class="text-muted font-monospace">{{ system_info.python_version }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Check -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-heart-pulse"></i>
+                        Health Check
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="health-item">
+                                <div class="health-status">
+                                    <span class="status-dot bg-success"></span>
+                                    <strong>Database</strong>
+                                </div>
+                                <small class="text-muted">Connected and operational</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="health-item">
+                                <div class="health-status">
+                                    <span class="status-dot bg-warning"></span>
+                                    <strong>AI Service</strong>
+                                </div>
+                                <small class="text-muted">Check Ollama server status</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="health-item">
+                                <div class="health-status">
+                                    <span class="status-dot bg-success"></span>
+                                    <strong>Web Server</strong>
+                                </div>
+                                <small class="text-muted">Running normally</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-outline-primary" onclick="testAI()">
+                            <i class="bi bi-cpu"></i>
+                            Test AI Connection
+                        </button>
+                        <div id="ai-test-result" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .health-item {
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .health-status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .table td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+    }
+
+    .card {
+        transition: all 0.2s ease;
+    }
+
+    .admin-actions .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .font-monospace {
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+    }
+
+    .alert code {
+        background-color: rgba(0,0,0,0.1);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function testAI() {
+    const resultDiv = document.getElementById('ai-test-result');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm text-primary" role="status"><span class="visually-hidden">Loading...</span></div> Testing AI connection...';
+    
+    try {
+        const response = await fetch('/api/test-ai');
+        const data = await response.json();
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success alert-sm mt-2">
+                    <i class="bi bi-check-circle"></i>
+                    AI connection successful! Model: ${data.model}
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger alert-sm mt-2">
+                    <i class="bi bi-x-circle"></i>
+                    AI connection failed: ${data.error}
+                </div>
+            `;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger alert-sm mt-2">
+                <i class="bi bi-x-circle"></i>
+                Error testing AI connection: ${error.message}
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

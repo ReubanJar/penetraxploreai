@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - PenetraXploreAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-speedometer2"></i>
+                    Admin Dashboard
+                </h1>
+                <div class="admin-actions">
+                    <a href="{{ url_for('main.admin_users') }}" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-people"></i> Users
+                    </a>
+                    <a href="{{ url_for('main.admin_system') }}" class="btn btn-outline-info">
+                        <i class="bi bi-gear"></i> System
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stat-icon bg-primary">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ stats.total_users }}</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stat-icon bg-success">
+                                <i class="bi bi-search"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ stats.total_scans }}</div>
+                            <div class="stat-label">Total Scans</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stat-icon bg-warning">
+                                <i class="bi bi-bug"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ stats.total_vulnerabilities }}</div>
+                            <div class="stat-label">Vulnerabilities</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stat-icon bg-danger">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ stats.critical_vulns }}</div>
+                            <div class="stat-label">Critical Issues</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Scan Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="scan-stats">
+                        <div class="stat-item">
+                            <span class="stat-dot bg-success"></span>
+                            <span>Completed: {{ stats.completed_scans }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-dot bg-danger"></span>
+                            <span>Failed: {{ stats.failed_scans }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-dot bg-warning"></span>
+                            <span>Pending: {{ stats.pending_scans }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Vulnerability Severity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="vuln-stats">
+                        <div class="stat-item">
+                            <span class="stat-dot bg-danger"></span>
+                            <span>Critical: {{ stats.critical_vulns }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-dot bg-warning"></span>
+                            <span>High: {{ stats.high_vulns }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-dot bg-info"></span>
+                            <span>Medium: {{ stats.medium_vulns }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-dot bg-secondary"></span>
+                            <span>Low: {{ stats.low_vulns }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Scans</h5>
+                    <a href="{{ url_for('main.admin_scans') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_scans %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <tbody>
+                                    {% for scan in recent_scans %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="status-indicator status-{{ scan.status.value }}"></div>
+                                                <div class="ms-2">
+                                                    <div class="fw-medium">{{ scan.target_url[:50] }}{% if scan.target_url|length > 50 %}...{% endif %}</div>
+                                                    <small class="text-muted">{{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="badge bg-{{ 'success' if scan.status.value == 'completed' else 'warning' if scan.status.value == 'pending' else 'danger' }}">
+                                                {{ scan.status.value.title() }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-search display-4"></i>
+                            <p class="mt-2">No scans yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Users</h5>
+                    <a href="{{ url_for('main.admin_users') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_users %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <tbody>
+                                    {% for user in recent_users %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="user-avatar">
+                                                    <i class="bi bi-person-circle"></i>
+                                                </div>
+                                                <div class="ms-2">
+                                                    <div class="fw-medium">{{ user.username }}</div>
+                                                    <small class="text-muted">{{ user.email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            {% if user.is_admin %}
+                                                <span class="badge bg-danger">Admin</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">User</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-people display-4"></i>
+                            <p class="mt-2">No users yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <form method="POST" action="{{ url_for('main.admin_clear_data') }}" class="d-inline">
+                                <input type="hidden" name="data_type" value="chat">
+                                <button type="submit" class="btn btn-outline-warning w-100" onclick="return confirm('Are you sure you want to clear all chat history?')">
+                                    <i class="bi bi-chat-square-x"></i>
+                                    Clear Chat History
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <form method="POST" action="{{ url_for('main.admin_clear_data') }}" class="d-inline">
+                                <input type="hidden" name="data_type" value="vulnerabilities">
+                                <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to clear all vulnerabilities?')">
+                                    <i class="bi bi-bug"></i>
+                                    Clear Vulnerabilities
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <form method="POST" action="{{ url_for('main.admin_clear_data') }}" class="d-inline">
+                                <input type="hidden" name="data_type" value="scans">
+                                <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to clear all scan data? This will also remove all vulnerabilities.')">
+                                    <i class="bi bi-search"></i>
+                                    Clear All Scans
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .stat-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .status-completed {
+        background-color: #10b981;
+    }
+
+    .status-pending {
+        background-color: #f59e0b;
+    }
+
+    .status-failed {
+        background-color: #ef4444;
+    }
+
+    .user-avatar {
+        font-size: 1.5rem;
+        color: #6b7280;
+    }
+
+    .card {
+        transition: all 0.2s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+
+    .admin-actions .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .table td {
+        vertical-align: middle;
+        border: none;
+        padding: 1rem 1.5rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .badge {
+        font-weight: 500;
+        padding: 0.375rem 0.75rem;
+    }
+</style>
+{% endblock %}

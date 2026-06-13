@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Results - PenetraXploreAI{% endblock %}
+
+{% block content %}
+<!-- Results Header -->
+<div class="container my-4">
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h1 class="text-gradient animate-slide-up">Security Scan Results</h1>
+            <p class="text-muted animate-slide-up" style="animation-delay: 0.1s;">
+                Detailed vulnerability assessment for {{ scan.target_url }}
+            </p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary animate-slide-up" style="animation-delay: 0.2s;">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Scan Overview Card -->
+    <div class="card animate-slide-up mb-4" style="animation-delay: 0.3s;">
+        <div class="card-header bg-gradient-primary text-white border-0">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-shield-check me-2"></i>
+                <h4 class="mb-0">Scan Overview</h4>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-globe text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Target URL</h6>
+                            <p class="mb-0 fw-bold">{{ scan.target_url }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-gradient-success rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-calendar text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Scan Date</h6>
+                            <p class="mb-0 fw-bold">{{ scan.scan_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-gradient-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-activity text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Status</h6>
+                            <p class="mb-0">
+                                {% if scan.status == 'completed' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>Completed
+                                    </span>
+                                {% elif scan.status == 'running' %}
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-hourglass-split me-1"></i>Running
+                                    </span>
+                                {% elif scan.status == 'pending' %}
+                                    <span class="badge bg-warning">
+                                        <i class="bi bi-clock me-1"></i>Pending
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle me-1"></i>Failed
+                                    </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-gradient-danger rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-bug text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Vulnerabilities</h6>
+                            <p class="mb-0 fw-bold">{{ vulnerabilities|length }} Found</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% if vulnerabilities %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h3 class="card-title">Vulnerability Summary</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Severity</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set severity_counts = {'Critical': 0, 'High': 0, 'Medium': 0, 'Low': 0} %}
+                                {% for vuln in vulnerabilities %}
+                                    {% if vuln.severity in severity_counts %}
+                                        {% set _ = severity_counts.update({vuln.severity: severity_counts[vuln.severity] + 1}) %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% for severity, count in severity_counts.items() %}
+                                    <tr>
+                                        <td>
+                                            {% if severity == 'Critical' %}
+                                                <span class="badge bg-danger">Critical</span>
+                                            {% elif severity == 'High' %}
+                                                <span class="badge bg-warning text-dark">High</span>
+                                            {% elif severity == 'Medium' %}
+                                                <span class="badge bg-info text-dark">Medium</span>
+                                            {% else %}
+                                                <span class="badge bg-light text-dark">Low</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ count }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Vulnerability Type</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set type_counts = {} %}
+                                {% for vuln in vulnerabilities %}
+                                    {% if vuln.vulnerability_type in type_counts %}
+                                        {% set _ = type_counts.update({vuln.vulnerability_type: type_counts[vuln.vulnerability_type] + 1}) %}
+                                    {% else %}
+                                        {% set _ = type_counts.update({vuln.vulnerability_type: 1}) %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% for type, count in type_counts.items() %}
+                                    <tr>
+                                        <td>{{ type }}</td>
+                                        <td>{{ count }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3 class="card-title">Detailed Findings</h3>
+            <div class="accordion" id="vulnerabilitiesAccordion">
+                {% for vuln in vulnerabilities %}
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading{{ vuln.id }}">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ vuln.id }}" style="color: #000 !important;">
+                                <div class="d-flex align-items-center w-100">
+                                    {% if vuln.severity == 'Critical' %}
+                                        <span class="badge bg-danger text-white me-3" style="font-size: 0.8rem;">Critical</span>
+                                    {% elif vuln.severity == 'High' %}
+                                        <span class="badge bg-warning text-dark me-3" style="font-size: 0.8rem;">High</span>
+                                    {% elif vuln.severity == 'Medium' %}
+                                        <span class="badge bg-info text-white me-3" style="font-size: 0.8rem;">Medium</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary text-white me-3" style="font-size: 0.8rem;">Low</span>
+                                    {% endif %}
+                                    <span class="fw-bold text-dark" style="font-size: 1rem;">{{ vuln.vulnerability_type }}</span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapse{{ vuln.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ vuln.id }}" data-bs-parent="#vulnerabilitiesAccordion">
+                            <div class="accordion-body">
+                                <h5>Description</h5>
+                                <p>{{ vuln.description }}</p>
+
+                                <h5>Location</h5>
+                                <p>{{ vuln.location }}</p>
+
+                                {% if vuln.remediation %}
+                                    <h5>Remediation</h5>
+                                    <p>{{ vuln.remediation }}</p>
+                                {% endif %}
+
+                                {% if vuln.vulnerability_type == 'SQL Injection' and vuln.payload %}
+                                    <div class="mt-4">
+                                        <h5 class="text-danger">SQL Injection Details</h5>
+                                        <div class="card bg-light">
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6>Attack Details</h6>
+                                                        <ul class="list-group list-group-flush">
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Payload:</strong> <code>{{ vuln.payload }}</code>
+                                                            </li>
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Method:</strong> {{ vuln.request_method }}
+                                                            </li>
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Database Type:</strong> {{ vuln.database_type or 'Unknown' }}
+                                                            </li>
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Response Time:</strong> {{ vuln.response_time }} ms
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Response Details</h6>
+                                                        <ul class="list-group list-group-flush">
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Status Code:</strong> {{ vuln.response_status }}
+                                                            </li>
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Response Length:</strong> {{ vuln.response_length }} bytes
+                                                            </li>
+                                                            {% if vuln.error_pattern %}
+                                                            <li class="list-group-item bg-light">
+                                                                <strong>Error Pattern:</strong> <code>{{ vuln.error_pattern }}</code>
+                                                            </li>
+                                                            {% endif %}
+                                                        </ul>
+                                                    </div>
+                                                </div>
+
+                                                {% if vuln.error_message %}
+                                                <div class="mt-3">
+                                                    <h6>Error Message</h6>
+                                                    <div class="border p-2 bg-white overflow-auto" style="max-height: 150px;">
+                                                        <pre><code>{{ vuln.error_message }}</code></pre>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+
+                                                {% if vuln.test_details %}
+                                                {% set details = vuln.test_details|tojson|fromjson %}
+                                                <div class="mt-4">
+                                                    <h6 class="text-danger">Technical Details</h6>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-sm">
+                                                            <tbody>
+                                                                {% if details.url_details %}
+                                                                <tr>
+                                                                    <th style="width: 200px;">Injection Point</th>
+                                                                    <td><code>{{ details.url_details.parameter }}</code> parameter</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th>Original Value</th>
+                                                                    <td><code>{{ details.url_details.original_value }}</code></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th>Injected URL</th>
+                                                                    <td class="text-break"><code>{{ details.url_details.injected_url }}</code></td>
+                                                                </tr>
+                                                                {% endif %}
+                                                                {% if details.injection_type %}
+                                                                <tr>
+                                                                    <th>Injection Type</th>
+                                                                    <td>{{ details.injection_type }}</td>
+                                                                </tr>
+                                                                {% endif %}
+                                                                {% if details.database_version %}
+                                                                <tr>
+                                                                    <th>Database Version</th>
+                                                                    <td>{{ details.database_version }}</td>
+                                                                </tr>
+                                                                {% endif %}
+                                                                {% if details.affected_table %}
+                                                                <tr>
+                                                                    <th>Affected Table</th>
+                                                                    <td><code>{{ details.affected_table }}</code></td>
+                                                                </tr>
+                                                                {% endif %}
+                                                                {% if details.affected_column %}
+                                                                <tr>
+                                                                    <th>Affected Column</th>
+                                                                    <td><code>{{ details.affected_column }}</code></td>
+                                                                </tr>
+                                                                {% endif %}
+                                                                {% if details.query_used %}
+                                                                <tr>
+                                                                    <th>Vulnerable Query</th>
+                                                                    <td><pre class="mb-0"><code>{{ details.query_used }}</code></pre></td>
+                                                                </tr>
+                                                                {% endif %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                                {% if details.attack_details %}
+                                                <div class="mt-3">
+                                                    <h6>Attack Explanation</h6>
+                                                    <div class="alert alert-danger">
+                                                        {{ details.attack_details }}
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-success">
+        <i class="bi bi-shield-check"></i> No vulnerabilities were found in this scan.
+    </div>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> New Scan
+    </a>
+
+</div>
+
+
+{% endblock %}

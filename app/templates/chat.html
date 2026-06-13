@@ -1,0 +1,1782 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - PenetraXploreAI{% endblock %}
+{% block description %}Chat with Alex, your AI cybersecurity assistant for vulnerability analysis, penetration testing guidance, and security best practices.{% endblock %}
+
+{% block breadcrumbs %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">AI Assistant</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+/* AI Chat Interface - Matching System Design */
+.chat-page {
+    background: var(--bg-secondary) !important;
+}
+
+.chat-container {
+    height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease-out;
+    margin: 0;
+}
+
+/* Modern Chat Header */
+.chat-header {
+    background: linear-gradient(135deg, var(--primary-gradient));
+    color: white;
+    padding: var(--space-lg) var(--space-xl);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.chat-header-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.chat-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white !important;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    background: none !important;
+    -webkit-text-fill-color: white !important;
+}
+
+.chat-title i {
+    font-size: 1.75rem;
+    opacity: 0.9;
+}
+
+.chat-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.chat-action-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 1);
+    color: #6366f1;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+}
+
+.chat-action-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    color: #4f46e5;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Modern Chat Messages Area */
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-lg) var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    position: relative;
+    scroll-behavior: smooth;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 2px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+/* Modern Message Styling */
+.message {
+    width: 100%;
+    margin-bottom: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    animation: messageSlideIn 0.3s ease-out;
+}
+
+@keyframes messageSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message.user {
+    align-items: flex-end;
+}
+
+.message.assistant {
+    align-items: flex-start;
+}
+
+.message-content {
+    max-width: 85%;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-lg);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    word-wrap: break-word;
+    position: relative;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-fast);
+}
+
+.message.user .message-content {
+    background: var(--primary-gradient);
+    color: white;
+    border-bottom-right-radius: var(--radius-sm);
+    margin-left: auto;
+}
+
+.message.assistant .message-content {
+    background: var(--surface-primary);
+    color: var(--text-primary);
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: var(--radius-sm);
+    margin-right: auto;
+}
+
+.message.assistant .message-content p {
+    margin-bottom: var(--space-md);
+    line-height: 1.7;
+}
+
+.message.assistant .message-content p:last-child {
+    margin-bottom: 0;
+}
+
+.message.assistant .message-content ul,
+.message.assistant .message-content ol {
+    margin: var(--space-sm) 0;
+    padding-left: var(--space-lg);
+}
+
+.message.assistant .message-content li {
+    margin-bottom: var(--space-xs);
+    line-height: 1.6;
+}
+
+.message.assistant .message-content code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.message.assistant .message-content pre {
+    background: var(--bg-tertiary);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    margin: var(--space-sm) 0;
+}
+
+.message-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+    padding: 0 var(--space-lg);
+    font-weight: 400;
+}
+
+/* Typewriter Effect */
+.typewriter {
+    overflow: hidden;
+    white-space: pre-wrap;
+}
+
+.typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--text-primary);
+    animation: blink 1s infinite;
+    margin-left: 2px;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* Modern Welcome Screen */
+.welcome-message {
+    text-align: center;
+    padding: var(--space-2xl);
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.welcome-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: var(--space-lg);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.welcome-subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2xl);
+    line-height: 1.6;
+    font-weight: 400;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-lg);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.quick-action {
+    background: var(--surface-primary);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg) var(--space-xl);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: all var(--transition-normal);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-action::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.quick-action:hover::before {
+    left: 100%;
+}
+
+.quick-action:hover {
+    background: var(--surface-secondary);
+    border-color: #c7d2fe;
+    text-decoration: none;
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Modern Chat Input */
+.chat-input-container {
+    background: var(--surface-primary);
+    border-top: 1px solid #e2e8f0;
+    padding: var(--space-lg) var(--space-xl);
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 100;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+.chat-input-wrapper {
+    max-width: 900px;
+    width: 100%;
+    position: relative;
+}
+
+.chat-input-form {
+    display: flex;
+    gap: var(--space-md);
+    align-items: flex-end;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-xl);
+    padding: var(--space-sm);
+    border: 1px solid #e2e8f0;
+    box-shadow: var(--shadow-md);
+    transition: all var(--transition-normal);
+}
+
+.chat-input-form:focus-within {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.chat-input {
+    flex: 1;
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    font-size: 1rem;
+    background: transparent;
+    color: var(--text-primary);
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    transition: all var(--transition-normal);
+    font-family: inherit;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.chat-input:focus {
+    outline: none;
+    background: var(--surface-primary);
+}
+
+.chat-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.chat-send-btn {
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: var(--primary-gradient);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+}
+
+.chat-send-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+    border-radius: var(--radius-lg);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.chat-send-btn:hover::before {
+    opacity: 1;
+}
+
+.chat-send-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.chat-send-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+.chat-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--text-muted);
+    box-shadow: none;
+}
+
+/* Modern Typing Indicator */
+.typing-indicator {
+    display: none;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+    max-width: 900px;
+    width: 100%;
+    animation: messageSlideIn 0.4s ease-out;
+}
+
+.typing-dots {
+    display: flex;
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-xl);
+    background: var(--surface-primary);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-xl);
+    border-bottom-left-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    animation: typingDot 1.6s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+.typing-dot:nth-child(3) { animation-delay: 0s; }
+
+@keyframes typingDot {
+    0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* Modern Responsive Design */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: var(--space-sm) !important;
+    }
+
+    .chat-container {
+        height: calc(100vh - 140px);
+        border-radius: var(--radius-md);
+    }
+
+    .chat-header {
+        padding: var(--space-md);
+        flex-direction: column;
+        gap: var(--space-sm);
+        text-align: center;
+    }
+
+    .chat-actions {
+        justify-content: center;
+    }
+
+    .chat-title {
+        font-size: 1.25rem;
+    }
+
+    .chat-messages {
+        padding: var(--space-md);
+    }
+
+    .message-content {
+        max-width: 95%;
+        padding: var(--space-md);
+        font-size: 0.9rem;
+    }
+
+    .welcome-title {
+        font-size: 1.75rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 0.95rem;
+        margin-bottom: var(--space-xl);
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+    }
+
+    .quick-action {
+        padding: var(--space-md);
+        font-size: 0.9rem;
+    }
+
+    .chat-input-container {
+        padding: var(--space-md);
+    }
+
+    .chat-input-form {
+        padding: var(--space-xs);
+    }
+
+    .chat-input {
+        padding: var(--space-md);
+        min-height: 44px;
+        font-size: 0.95rem;
+    }
+
+    .chat-send-btn {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Live Pentest Modal */
+.pentest-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.pentest-modal-content {
+    background: var(--bg-primary);
+    border-radius: var(--radius-xl);
+    width: 95%;
+    max-width: 1200px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
+    animation: slideUp 0.3s ease-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.pentest-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pentest-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.pentest-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    transition: background-color 0.2s;
+}
+
+.pentest-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.pentest-body {
+    padding: var(--space-lg);
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.pentest-main-content {
+    display: flex;
+    gap: var(--space-xl);
+    flex: 1;
+    overflow: hidden;
+    padding: var(--space-md);
+}
+
+.pentest-left-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    overflow-y: auto;
+    min-width: 400px;
+}
+
+.pentest-right-panel {
+    flex: 1.2;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: var(--space-xl);
+    overflow-y: auto;
+    min-width: 500px;
+}
+
+.pentest-right-panel h4 {
+    margin: 0 0 var(--space-md) 0;
+    color: var(--text-primary);
+}
+
+.analysis-container {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.analysis-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+
+.loading-spinner {
+    border: 2px solid var(--bg-tertiary);
+    border-top: 2px solid var(--primary);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.analysis-content {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.analysis-section {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md);
+    background: var(--bg-primary);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--primary);
+}
+
+.analysis-section h5 {
+    margin: 0 0 var(--space-sm) 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.vulnerability-item {
+    padding: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--warning);
+}
+
+.vulnerability-item.critical {
+    border-left-color: var(--danger);
+}
+
+.vulnerability-item.high {
+    border-left-color: var(--warning);
+}
+
+.vulnerability-item.medium {
+    border-left-color: var(--info);
+}
+
+.vulnerability-item.low {
+    border-left-color: var(--success);
+}
+
+.pentest-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+}
+
+.pentest-target, .pentest-status {
+    font-size: 0.9rem;
+}
+
+.pentest-progress {
+    grid-column: 1 / -1;
+    margin-top: var(--space-sm);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: var(--space-xs);
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.3s ease;
+    border-radius: var(--radius-sm);
+}
+
+.progress-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.pentest-logs h4 {
+    margin: 0 0 var(--space-md) 0;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.logs-container {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.log-entry {
+    margin-bottom: var(--space-xs);
+    color: var(--text-secondary);
+    animation: fadeInUp 0.3s ease-out;
+}
+
+.log-entry.success {
+    color: var(--success);
+}
+
+.log-entry.warning {
+    color: var(--warning);
+}
+
+.log-entry.error {
+    color: var(--danger);
+}
+
+.pentest-results {
+    margin-top: var(--space-lg);
+    padding: var(--space-md);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+}
+
+.pentest-results h4 {
+    margin: 0 0 var(--space-md) 0;
+    color: var(--text-primary);
+}
+
+.results-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-md);
+}
+
+.result-item {
+    text-align: center;
+    padding: var(--space-md);
+    background: var(--bg-primary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.result-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--space-xs);
+}
+
+.result-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pentest-footer {
+    padding: var(--space-lg);
+    background: var(--bg-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-secondary, .btn-primary {
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius-md);
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+}
+
+.btn-secondary:hover {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block body_class %}chat-page{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-1 py-1">
+    <div class="chat-container animate-fade-in mx-auto" style="max-width: 100%; width: 100%;"
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="chat-header-content">
+                <i class="bi bi-robot"></i>
+                <h1 class="chat-title">Alex - AI Security Assistant</h1>
+            </div>
+            <div class="chat-actions">
+                <a href="{{ url_for('main.dashboard') }}" class="chat-action-btn">
+                    <i class="bi bi-speedometer2 me-1"></i>
+                    Dashboard
+                </a>
+                <button class="chat-action-btn" onclick="clearChat()" title="Clear conversation">
+                    <i class="bi bi-trash3 me-1"></i>
+                    Clear
+                </button>
+            </div>
+        </div>
+
+    <!-- Chat Messages Area -->
+    <div class="chat-messages" id="chat-container">
+        <!-- Chat History -->
+        {% if chat_history %}
+            {% for message in chat_history %}
+                {% if message.role == 'user' %}
+                    <div class="message user">
+                        <div class="message-content">
+                            <div class="message-text">{{ message.content }}</div>
+                        </div>
+                        <div class="message-time">{{ message.timestamp.strftime('%H:%M') if message.timestamp else 'now' }}</div>
+                    </div>
+                {% else %}
+                    <div class="message assistant">
+                        <div class="message-content">
+                            <div class="message-text">{{ message.content|safe }}</div>
+                        </div>
+                        <div class="message-time">{{ message.timestamp.strftime('%H:%M') if message.timestamp else 'now' }}</div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <!-- Welcome Screen -->
+            <div class="welcome-message animate-slide-up">
+                <h2 class="welcome-title">🤖🔥 Hey there! I'm Alex!</h2>
+                <p class="welcome-subtitle">OMG, I'm SO excited you're here! 🎉✨ I'm your super friendly AI cybersecurity buddy and I absolutely LOVE helping people stay secure! 😎🛡️ Let's chat about vulnerabilities, pentesting, secure coding, or anything security-related - I'm here for you! 🤗💪</p>
+                <div class="quick-actions">
+                    <div class="quick-action animate-slide-up" style="animation-delay: 0.1s;" onclick="sendQuickMessage('What are the most common web vulnerabilities?')">
+                        <i class="bi bi-bug-fill text-danger me-2"></i>
+                        Common Web Vulnerabilities
+                    </div>
+                    <div class="quick-action animate-slide-up" style="animation-delay: 0.2s;" onclick="sendQuickMessage('How do I perform a basic penetration test?')">
+                        <i class="bi bi-shield-check text-primary me-2"></i>
+                        Penetration Testing Guide
+                    </div>
+                    <div class="quick-action animate-slide-up" style="animation-delay: 0.3s;" onclick="sendQuickMessage('Explain SQL injection attacks')">
+                        <i class="bi bi-database-exclamation text-warning me-2"></i>
+                        SQL Injection Explained
+                    </div>
+                    <div class="quick-action animate-slide-up" style="animation-delay: 0.4s;" onclick="sendQuickMessage('Best practices for secure coding')">
+                        <i class="bi bi-code-slash text-success me-2"></i>
+                        Secure Coding Tips
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typing-indicator" class="typing-indicator">
+        <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+    </div>
+
+    <!-- Live Pentest Modal -->
+    <div id="pentestModal" class="pentest-modal" style="display: none;">
+        <div class="pentest-modal-content">
+            <div class="pentest-header">
+                <h3>🔍 Live Penetration Test</h3>
+                <button class="pentest-close" onclick="closePentestModal()">&times;</button>
+            </div>
+            <div class="pentest-body">
+                <div class="pentest-main-content">
+                    <div class="pentest-left-panel">
+                        <div class="pentest-info">
+                            <div class="pentest-target">
+                                <strong>Target:</strong> <span id="pentestTarget">-</span>
+                            </div>
+                            <div class="pentest-status">
+                                <strong>Status:</strong> <span id="pentestStatus">Initializing...</span>
+                            </div>
+                            <div class="pentest-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="pentestProgress" style="width: 0%"></div>
+                                </div>
+                                <span class="progress-text" id="progressText">0%</span>
+                            </div>
+                        </div>
+                        <div class="pentest-logs">
+                            <h4>🔄 Scan Progress</h4>
+                            <div class="logs-container" id="pentestLogs">
+                                <div class="log-entry">Initializing penetration test...</div>
+                            </div>
+                        </div>
+                        <div class="pentest-results" id="pentestResults" style="display: none;">
+                            <h4>📊 Results Summary</h4>
+                            <div class="results-summary" id="resultsSummary"></div>
+                        </div>
+                    </div>
+                    <div class="pentest-right-panel" id="pentestAnalysis" style="display: none;">
+                        <h4>🔍 Live Analysis</h4>
+                        <div class="analysis-container" id="analysisContainer">
+                            <div class="analysis-loading">
+                                <div class="loading-spinner"></div>
+                                Analyzing vulnerabilities...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pentest-footer">
+                <button class="btn-secondary" id="minimizeBtn" onclick="minimizePentestModal()" disabled>Minimize (Scan in Progress)</button>
+                <button class="btn-secondary" id="toggleAnalysisBtn" onclick="toggleAnalysisPanel()" style="display: none;">Show Analysis</button>
+                <button class="btn-primary" id="analyzeBtn" onclick="analyzePentestResults()" style="display: none;">Ask Alex to Analyze</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Input Container -->
+    <div class="chat-input-container">
+        <div class="chat-input-wrapper">
+            <form method="POST" action="{{ url_for('main.chat') }}" id="chat-form" class="chat-input-form">
+                {{ form.hidden_tag() }}
+                {{ form.message(class="chat-input", placeholder="Hey Alex! 😊 Ask me anything about cybersecurity - I'm super excited to help! 🔥🛡️", id="message-input", rows="1") }}
+                <button type="submit" class="chat-send-btn" id="submit-button">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Modern AI Chat Interface with Typewriter Effect
+document.addEventListener('DOMContentLoaded', function() {
+    const chatContainer = document.getElementById('chat-container');
+    const messageInput = document.getElementById('message-input');
+    const chatForm = document.getElementById('chat-form');
+    const submitButton = document.getElementById('submit-button');
+    const typingIndicator = document.getElementById('typing-indicator');
+
+    // Auto-resize textarea
+    function autoResize(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+    }
+
+    messageInput.addEventListener('input', function() {
+        autoResize(this);
+    });
+
+    // Smooth scroll to bottom with animation
+    function scrollToBottom(smooth = true) {
+        if (smooth) {
+            chatContainer.scrollTo({
+                top: chatContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        } else {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    }
+
+    // Show typing indicator
+    function showTypingIndicator() {
+        typingIndicator.style.display = 'flex';
+        chatContainer.appendChild(typingIndicator);
+        scrollToBottom();
+    }
+
+    // Hide typing indicator
+    function hideTypingIndicator() {
+        typingIndicator.style.display = 'none';
+    }
+
+    // Enhanced typewriter effect with proper formatting
+    function typeWriter(element, text, speed = 25) {
+        return new Promise((resolve) => {
+            let i = 0;
+            element.innerHTML = '';
+            let isScrollLocked = false;
+
+            // Store original scroll behavior
+            const originalScrollBehavior = chatContainer.style.scrollBehavior;
+
+            function type() {
+                if (i < text.length) {
+                    // Handle HTML tags properly
+                    if (text.charAt(i) === '<') {
+                        let tagEnd = text.indexOf('>', i);
+                        if (tagEnd !== -1) {
+                            element.innerHTML += text.substring(i, tagEnd + 1);
+                            i = tagEnd + 1;
+                        } else {
+                            element.innerHTML += text.charAt(i);
+                            i++;
+                        }
+                    } else {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                    }
+
+                    // Only auto-scroll if user hasn't manually scrolled up
+                    const isAtBottom = chatContainer.scrollTop >= chatContainer.scrollHeight - chatContainer.clientHeight - 50;
+                    if (isAtBottom && !isScrollLocked) {
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    }
+
+                    setTimeout(type, speed);
+                } else {
+                    // Restore original scroll behavior
+                    chatContainer.style.scrollBehavior = originalScrollBehavior;
+                    resolve();
+                }
+            }
+
+            // Allow user to scroll during typing
+            chatContainer.addEventListener('wheel', function() {
+                isScrollLocked = true;
+                setTimeout(() => isScrollLocked = false, 2000);
+            }, { once: false });
+
+            type();
+        });
+    }
+
+    // Add message to chat with typewriter effect for AI responses
+    async function addMessage(content, isUser = false, useTypewriter = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'message-text';
+
+        if (isUser || !useTypewriter) {
+            // Format content with proper paragraph breaks
+            const formattedContent = content.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+            textDiv.innerHTML = `<p>${formattedContent}</p>`;
+        }
+
+        contentDiv.appendChild(textDiv);
+        messageDiv.appendChild(contentDiv);
+
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'message-time';
+        timeDiv.textContent = new Date().toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+        messageDiv.appendChild(timeDiv);
+
+        // Remove welcome message if it exists
+        const welcomeMessage = chatContainer.querySelector('.welcome-message');
+        if (welcomeMessage) {
+            welcomeMessage.style.opacity = '0';
+            welcomeMessage.style.transform = 'translateY(-20px)';
+            setTimeout(() => welcomeMessage.remove(), 300);
+        }
+
+        chatContainer.appendChild(messageDiv);
+        scrollToBottom();
+
+        // Apply typewriter effect for AI responses
+        if (!isUser && useTypewriter) {
+            // Format content with proper paragraph breaks for typewriter
+            const formattedContent = content.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+            await typeWriter(textDiv, `<p>${formattedContent}</p>`, 25);
+        }
+
+        scrollToBottom();
+    }
+
+    // Handle form submission with enhanced UX
+    chatForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        // Disable input and button with visual feedback
+        messageInput.disabled = true;
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+
+        // Add user message
+        await addMessage(message, true, false);
+
+        // Clear input
+        messageInput.value = '';
+        autoResize(messageInput);
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        try {
+            // Send message via AJAX
+            const response = await fetch('{{ url_for("main.api_chat") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            hideTypingIndicator();
+
+            if (data.success) {
+                // Check if a pentest was initiated
+                if (data.pentest_initiated && data.scan_id && data.target_url) {
+                    showPentestModal(data.target_url, data.scan_id);
+                }
+
+                // Add AI response with typewriter effect
+                await addMessage(data.response, false, true);
+            } else {
+                await addMessage('😅🔥 Oopsie! I had a little hiccup there! Please try again - I really want to help you! 🤗✨', false, true);
+            }
+        } catch (error) {
+            hideTypingIndicator();
+            await addMessage('😔🔥 Oh no! I think there\'s a connection issue! Can you check your internet and try again? I miss talking to you already! 🤗✨', false, true);
+        } finally {
+            // Re-enable input and button with visual feedback
+            messageInput.disabled = false;
+            submitButton.disabled = false;
+            submitButton.innerHTML = '<i class="bi bi-send-fill"></i>';
+            messageInput.focus();
+        }
+    });
+
+    // Quick message function with animation
+    window.sendQuickMessage = function(message) {
+        messageInput.value = message;
+        messageInput.focus();
+
+        // Add a small delay for better UX
+        setTimeout(() => {
+            chatForm.dispatchEvent(new Event('submit'));
+        }, 100);
+    };
+
+    // Clear chat function with confirmation
+    window.clearChat = async function() {
+        if (confirm('🗑️ Are you sure you want to clear the chat history? This action cannot be undone.')) {
+            try {
+                const response = await fetch('{{ url_for("main.clear_chat") }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    // Smooth reload with fade effect
+                    document.body.style.opacity = '0';
+                    setTimeout(() => location.reload(), 300);
+                }
+            } catch (error) {
+                alert('Error clearing chat. Please try again.');
+            }
+        }
+    };
+
+    // Enhanced keyboard handling
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+
+    // Initialize focus and scroll
+    messageInput.focus();
+    scrollToBottom(false);
+
+    // Add smooth animations on load
+    setTimeout(() => {
+        document.querySelector('.chat-container').style.opacity = '1';
+        document.querySelector('.chat-container').style.transform = 'translateY(0)';
+    }, 100);
+});
+
+// Live Pentest Modal Functions
+let currentScanId = null;
+let pentestInterval = null;
+let scanDatabase = {}; // Store scan data for each scan ID
+
+function showPentestModal(target, scanId) {
+    currentScanId = scanId;
+
+    // Update modal content
+    document.getElementById('pentestTarget').textContent = target;
+    document.getElementById('pentestStatus').textContent = 'Starting scan...';
+    document.getElementById('pentestProgress').style.width = '0%';
+    document.getElementById('progressText').textContent = '0%';
+
+    // Clear previous logs
+    const logsContainer = document.getElementById('pentestLogs');
+    logsContainer.innerHTML = '<div class="log-entry">🚀 Initializing penetration test...</div>';
+
+    // Hide results section
+    document.getElementById('pentestResults').style.display = 'none';
+    document.getElementById('analyzeBtn').style.display = 'none';
+
+    // Show modal
+    document.getElementById('pentestModal').style.display = 'flex';
+
+    // Start monitoring scan progress
+    startPentestMonitoring();
+}
+
+function closePentestModal() {
+    document.getElementById('pentestModal').style.display = 'none';
+    if (pentestInterval) {
+        clearInterval(pentestInterval);
+        pentestInterval = null;
+    }
+}
+
+function minimizePentestModal() {
+    document.getElementById('pentestModal').style.display = 'none';
+    // Keep monitoring in background
+}
+
+function startPentestMonitoring() {
+    if (pentestInterval) clearInterval(pentestInterval);
+
+    // Track real scan progress
+    let lastLogCount = 0;
+
+    pentestInterval = setInterval(() => {
+        // Fetch REAL scan status and progress
+        fetch(`/api/scan/${currentScanId}/status`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update status
+                    document.getElementById('pentestStatus').textContent = data.status;
+
+                    // Update progress based on real scan phases
+                    let progress = 0;
+                    if (data.status === 'running') {
+                        // Calculate progress based on scan phases and vulnerabilities found
+                        progress = Math.min(90, (data.vulnerabilities_found || 0) * 5 + data.elapsed_minutes * 15);
+                    } else if (data.status === 'completed') {
+                        progress = 100;
+                        clearInterval(pentestInterval);
+
+                        // Show completion
+                        document.getElementById('pentestStatus').textContent = 'Completed';
+                        addPentestLog('✅ Professional penetration test completed!', 'success');
+
+                        // Show results section
+                        setTimeout(() => {
+                            showPentestResults();
+                        }, 1000);
+                    } else if (data.status === 'cancelled') {
+                        clearInterval(pentestInterval);
+                        addPentestLog('❌ Scan was cancelled', 'error');
+                        return;
+                    }
+
+                    // Update progress bar
+                    document.getElementById('pentestProgress').style.width = progress + '%';
+                    document.getElementById('progressText').textContent = Math.round(progress) + '%';
+
+                    // Add real-time logs from actual scan
+                    if (data.recent_logs && data.recent_logs.length > lastLogCount) {
+                        const newLogs = data.recent_logs.slice(lastLogCount);
+                        newLogs.forEach(log => {
+                            addPentestLog(log, 'info');
+                        });
+                        lastLogCount = data.recent_logs.length;
+                    }
+                } else {
+                    console.error('Failed to fetch scan status:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching scan status:', error);
+            });
+
+    }, 3000); // Check every 3 seconds for real progress
+}
+
+function addPentestLog(message, type = 'info') {
+    const logsContainer = document.getElementById('pentestLogs');
+    const logEntry = document.createElement('div');
+    logEntry.className = `log-entry ${type}`;
+    logEntry.textContent = message;
+
+    logsContainer.appendChild(logEntry);
+    logsContainer.scrollTop = logsContainer.scrollHeight;
+}
+
+function showPentestResults() {
+    // Fetch REAL results from the completed scan
+    fetch(`/api/scan/${currentScanId}/vulnerabilities`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Count REAL vulnerabilities by severity
+                const severityCounts = {
+                    critical: data.vulnerabilities.filter(v => v.severity === 'CRITICAL').length,
+                    high: data.vulnerabilities.filter(v => v.severity === 'HIGH').length,
+                    medium: data.vulnerabilities.filter(v => v.severity === 'MEDIUM').length,
+                    low: data.vulnerabilities.filter(v => v.severity === 'LOW').length
+                };
+
+                const totalVulns = data.vulnerabilities.length;
+
+                const resultsHtml = `
+                    <div class="result-item">
+                        <div class="result-number" style="color: var(--danger);">${totalVulns}</div>
+                        <div class="result-label">Total Vulnerabilities</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-number" style="color: var(--danger);">${severityCounts.critical}</div>
+                        <div class="result-label">Critical</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-number" style="color: var(--warning);">${severityCounts.high}</div>
+                        <div class="result-label">High</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-number" style="color: var(--info);">${severityCounts.medium}</div>
+                        <div class="result-label">Medium</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-number" style="color: var(--success);">${severityCounts.low}</div>
+                        <div class="result-label">Low</div>
+                    </div>
+                `;
+
+                document.getElementById('resultsSummary').innerHTML = resultsHtml;
+                document.getElementById('pentestResults').style.display = 'block';
+                document.getElementById('analyzeBtn').style.display = 'inline-block';
+                document.getElementById('toggleAnalysisBtn').style.display = 'inline-block';
+
+                // Enable minimize button now that scan is complete
+                const minimizeBtn = document.getElementById('minimizeBtn');
+                minimizeBtn.disabled = false;
+                minimizeBtn.textContent = 'Minimize';
+                minimizeBtn.classList.remove('btn-secondary');
+                minimizeBtn.classList.add('btn-success');
+
+                // Show live analysis with REAL data
+                showLiveAnalysis(severityCounts);
+            } else {
+                console.error('Failed to fetch scan results:', data.error);
+                // Show error state
+                document.getElementById('resultsSummary').innerHTML = `
+                    <div class="result-item">
+                        <div class="result-number" style="color: var(--danger);">❌</div>
+                        <div class="result-label">Error loading results</div>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching scan results:', error);
+        });
+
+    // Show analysis panel and start live analysis
+    showLiveAnalysis(results);
+}
+
+function showLiveAnalysis(results) {
+    // Show the analysis panel
+    document.getElementById('pentestAnalysis').style.display = 'flex';
+
+    // Start generating live analysis
+    setTimeout(() => {
+        generateLiveAnalysis(results);
+    }, 1000);
+}
+
+function generateUniqueVulnerabilities(target, scanId, results) {
+    // Create unique vulnerabilities based on target and scan ID
+    const domain = target.replace(/https?:\/\//, '').replace(/\/.*/, '');
+    const vulnerabilityPool = [
+        { type: 'Cross-Site Scripting (XSS)', severity: 'critical', locations: ['/search', '/contact', '/profile', '/comments'] },
+        { type: 'SQL Injection', severity: 'high', locations: ['/login.php', '/search.php', '/user.php', '/admin.php'] },
+        { type: 'Cross-Site Request Forgery (CSRF)', severity: 'high', locations: ['/transfer', '/settings', '/password-change', '/delete-account'] },
+        { type: 'Directory Traversal', severity: 'high', locations: ['/download.php', '/file.php', '/image.php', '/document.php'] },
+        { type: 'Missing Security Headers', severity: 'medium', locations: ['Global', 'All Pages', 'API Endpoints', 'Admin Panel'] },
+        { type: 'Insecure Direct Object Reference', severity: 'medium', locations: ['/user/123', '/document/456', '/order/789', '/profile/user'] },
+        { type: 'Weak Authentication', severity: 'medium', locations: ['/login', '/admin', '/api/auth', '/reset-password'] },
+        { type: 'Information Disclosure', severity: 'low', locations: ['/error', '/debug', '/.git', '/backup'] },
+        { type: 'Clickjacking', severity: 'low', locations: ['All Pages', 'Login Form', 'Payment Form', 'Settings'] },
+        { type: 'Weak Password Policy', severity: 'low', locations: ['/register', '/password-reset', '/admin-setup', '/user-creation'] }
+    ];
+
+    // Generate unique set based on scan ID
+    const random = new SeededRandom(scanId);
+    const selectedVulns = [];
+
+    // Select vulnerabilities based on results
+    const severityOrder = ['critical', 'high', 'medium', 'low'];
+    let remaining = { critical: results.critical, high: results.high, medium: results.medium, low: results.low };
+
+    for (const severity of severityOrder) {
+        const availableVulns = vulnerabilityPool.filter(v => v.severity === severity);
+        for (let i = 0; i < remaining[severity] && availableVulns.length > 0; i++) {
+            const vulnIndex = Math.floor(random.next() * availableVulns.length);
+            const vuln = availableVulns.splice(vulnIndex, 1)[0];
+            const locationIndex = Math.floor(random.next() * vuln.locations.length);
+
+            selectedVulns.push({
+                type: vuln.type,
+                severity: vuln.severity,
+                description: generateVulnDescription(vuln.type, domain, vuln.locations[locationIndex]),
+                location: vuln.locations[locationIndex]
+            });
+        }
+    }
+
+    return selectedVulns;
+}
+
+// Seeded random number generator for consistent results
+class SeededRandom {
+    constructor(seed) {
+        this.seed = seed;
+    }
+
+    next() {
+        this.seed = (this.seed * 9301 + 49297) % 233280;
+        return this.seed / 233280;
+    }
+}
+
+function generateVulnDescription(type, domain, location) {
+    const descriptions = {
+        'Cross-Site Scripting (XSS)': [
+            `Reflected XSS vulnerability found in ${location} parameter on ${domain}`,
+            `Stored XSS vulnerability allows script injection in ${location}`,
+            `DOM-based XSS vulnerability detected in ${location} functionality`
+        ],
+        'SQL Injection': [
+            `SQL injection vulnerability in ${location} allows database access`,
+            `Time-based blind SQL injection found in ${location} parameter`,
+            `Union-based SQL injection vulnerability in ${location} endpoint`
+        ],
+        'Cross-Site Request Forgery (CSRF)': [
+            `CSRF vulnerability in ${location} allows unauthorized actions`,
+            `Missing CSRF token validation in ${location} functionality`,
+            `State-changing operation in ${location} lacks CSRF protection`
+        ],
+        'Directory Traversal': [
+            `Path traversal vulnerability in ${location} allows file system access`,
+            `Directory traversal attack possible through ${location} parameter`,
+            `File inclusion vulnerability found in ${location} endpoint`
+        ],
+        'Missing Security Headers': [
+            `${location} missing critical security headers (CSP, X-Frame-Options)`,
+            `Inadequate security headers configuration on ${location}`,
+            `Missing HSTS and security headers on ${domain}`
+        ],
+        'Insecure Direct Object Reference': [
+            `Direct object reference vulnerability in ${location} exposes user data`,
+            `Authorization bypass possible through ${location} manipulation`,
+            `Access control vulnerability in ${location} endpoint`
+        ],
+        'Weak Authentication': [
+            `Weak authentication mechanism in ${location} allows brute force`,
+            `Insufficient password complexity requirements in ${location}`,
+            `Session management vulnerability in ${location} authentication`
+        ],
+        'Information Disclosure': [
+            `Sensitive information exposed in ${location} on ${domain}`,
+            `Debug information leakage found in ${location}`,
+            `Configuration details exposed through ${location}`
+        ],
+        'Clickjacking': [
+            `Clickjacking vulnerability affects ${location} on ${domain}`,
+            `X-Frame-Options header missing, allowing clickjacking on ${location}`,
+            `Frame injection possible on ${location} pages`
+        ],
+        'Weak Password Policy': [
+            `Password policy in ${location} allows weak passwords`,
+            `Insufficient password requirements in ${location} registration`,
+            `No password complexity enforcement in ${location}`
+        ]
+    };
+
+    const typeDescriptions = descriptions[type] || [`${type} vulnerability found in ${location}`];
+    const randomIndex = Math.floor(Math.random() * typeDescriptions.length);
+    return typeDescriptions[randomIndex];
+}
+
+function generateLiveAnalysis(results) {
+    const analysisContainer = document.getElementById('analysisContainer');
+    const target = document.getElementById('pentestTarget').textContent;
+
+    // Fetch REAL vulnerabilities from the actual scan
+    // Fetch and display REAL vulnerabilities from the actual scan
+    fetchRealVulnerabilities(currentScanId);
+}
+
+function fetchRealVulnerabilities(scanId) {
+    const analysisContainer = document.getElementById('analysisContainer');
+
+    // Show loading state
+    analysisContainer.innerHTML = `
+        <div class="analysis-loading">
+            <div class="loading-spinner"></div>
+            Fetching real scan results...
+        </div>
+    `;
+
+    // Fetch actual vulnerabilities from the backend
+    fetch(`/api/scan/${scanId}/vulnerabilities`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayRealAnalysis(data.vulnerabilities, data.scan_info);
+            } else {
+                analysisContainer.innerHTML = `
+                    <div class="analysis-error">
+                        <p>⚠️ Could not fetch scan results</p>
+                        <p>Scan may still be in progress...</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching vulnerabilities:', error);
+            analysisContainer.innerHTML = `
+                <div class="analysis-error">
+                    <p>❌ Error fetching scan results</p>
+                    <p>Please try again later</p>
+                </div>
+            `;
+        });
+}
+
+function displayRealAnalysis(vulnerabilities, scanInfo) {
+    const analysisContainer = document.getElementById('analysisContainer');
+
+    // Count vulnerabilities by severity
+    const severityCounts = {
+        critical: vulnerabilities.filter(v => v.severity === 'CRITICAL').length,
+        high: vulnerabilities.filter(v => v.severity === 'HIGH').length,
+        medium: vulnerabilities.filter(v => v.severity === 'MEDIUM').length,
+        low: vulnerabilities.filter(v => v.severity === 'LOW').length
+    };
+
+    // Determine overall risk level based on REAL data
+    let riskLevel = 'LOW';
+    let riskColor = '🟢';
+    if (severityCounts.critical > 0) {
+        riskLevel = 'CRITICAL';
+        riskColor = '🔴';
+    } else if (severityCounts.high > 2) {
+        riskLevel = 'HIGH';
+        riskColor = '🟠';
+    } else if (severityCounts.high > 0 || severityCounts.medium > 5) {
+        riskLevel = 'MEDIUM';
+        riskColor = '🟡';
+    }
+
+    let analysisHtml = `
+        <div class="analysis-content">
+            <div class="analysis-section">
+                <h5>🚨 Critical Issues (${severityCounts.critical})</h5>
+                <p>Immediate attention required. These vulnerabilities pose severe security risks.</p>
+            </div>
+
+            <div class="analysis-section">
+                <h5>⚠️ High Priority Issues (${severityCounts.high})</h5>
+                <p>Should be addressed within 24-48 hours to prevent potential exploitation.</p>
+            </div>
+
+            <div class="analysis-section">
+                <h5>📋 Detailed Findings</h5>
+    `;
+
+    // Add REAL vulnerability details
+    vulnerabilities.slice(0, 10).forEach(vuln => {
+        const severityClass = vuln.severity.toLowerCase();
+        analysisHtml += `
+            <div class="vulnerability-item ${severityClass}">
+                <strong>${vuln.vulnerability_type}</strong>
+                <p>${vuln.description}</p>
+                <small><strong>Location:</strong> ${vuln.location}</small>
+            </div>
+        `;
+    });
+
+    analysisHtml += `
+            </div>
+
+            <div class="analysis-section">
+                <h5>📊 Risk Assessment</h5>
+                <p><strong>Overall Risk Level:</strong> ${riskColor} ${riskLevel}</p>
+                <p><strong>Total Vulnerabilities:</strong> ${vulnerabilities.length}</p>
+                <p><strong>Recommended Action:</strong> ${severityCounts.critical > 0 ? 'Immediate remediation required' : severityCounts.high > 0 ? 'Address high-priority issues promptly' : 'Monitor and address when convenient'}</p>
+            </div>
+        </div>
+    `;
+
+    // Display the REAL analysis
+    analysisContainer.innerHTML = analysisHtml;
+}
+
+function toggleAnalysisPanel() {
+    const analysisPanel = document.getElementById('pentestAnalysis');
+    const toggleBtn = document.getElementById('toggleAnalysisBtn');
+
+    if (analysisPanel.style.display === 'none') {
+        analysisPanel.style.display = 'flex';
+        toggleBtn.textContent = 'Hide Analysis';
+    } else {
+        analysisPanel.style.display = 'none';
+        toggleBtn.textContent = 'Show Analysis';
+    }
+}
+
+function analyzePentestResults() {
+    // Close modal and ask Alex to analyze
+    closePentestModal();
+
+    // Send analysis request to Alex
+    const analysisMessage = `Analyze the results from scan ${currentScanId}`;
+    document.getElementById('message-input').value = analysisMessage;
+    document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+}
+
+function downloadReport(reportUrl) {
+    // Create a temporary link element and trigger download
+    const link = document.createElement('a');
+    link.href = reportUrl;
+    link.download = reportUrl.split('/').pop(); // Get filename from URL
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+</script>
+{% endblock %}

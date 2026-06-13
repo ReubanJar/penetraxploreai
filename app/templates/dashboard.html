@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Security Dashboard - PenetraXploreAI{% endblock %}
+{% block description %}Monitor your security scans and track vulnerabilities across your applications with PenetraXploreAI's comprehensive dashboard.{% endblock %}
+{% block og_title %}Security Dashboard - PenetraXploreAI{% endblock %}
+{% block og_description %}Monitor your security scans and track vulnerabilities across your applications with PenetraXploreAI's comprehensive dashboard.{% endblock %}
+
+{% block breadcrumbs %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="container my-4">
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h1 class="text-gradient animate-slide-up">Security Dashboard</h1>
+            <p class="text-muted animate-slide-up" style="animation-delay: 0.1s;">
+                Monitor your security scans and track vulnerabilities across your applications
+            </p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg animate-slide-up" style="animation-delay: 0.2s;">
+                <i class="bi bi-plus-circle me-2"></i>
+                New Security Scan
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-stat-card stat-card-primary">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper stat-icon-primary">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ scans|length }}</div>
+                            <div class="stat-label">Total Scans</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-stat-card stat-card-success">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper stat-icon-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ stats.completed_scans }}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-stat-card stat-card-warning">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper stat-icon-warning">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">{{ stats.active_scans }}</div>
+                            <div class="stat-label">Running</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-stat-card stat-card-danger">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper stat-icon-danger">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="stat-number">
+                                {% set total_vulns = 0 %}
+                                {% for scan in scans %}
+                                    {% set total_vulns = total_vulns + scan.vulnerabilities.count() %}
+                                {% endfor %}
+                                {{ total_vulns }}
+                            </div>
+                            <div class="stat-label">Vulnerabilities</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scan History Section -->
+    <div class="card animate-slide-up" style="animation-delay: 0.5s;">
+        <div class="card-header bg-transparent border-0 pt-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="text-gradient mb-1">Recent Security Scans</h3>
+                    <p class="text-muted mb-0">Track and manage your vulnerability assessments</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm" onclick="refreshDashboard()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if scans %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="border-0">
+                                    <i class="bi bi-hash me-1"></i>ID
+                                </th>
+                                <th class="border-0">
+                                    <i class="bi bi-globe me-1"></i>Target URL
+                                </th>
+                                <th class="border-0">
+                                    <i class="bi bi-calendar me-1"></i>Date
+                                </th>
+                                <th class="border-0">
+                                    <i class="bi bi-activity me-1"></i>Status
+                                </th>
+                                <th class="border-0">
+                                    <i class="bi bi-bug me-1"></i>Vulnerabilities
+                                </th>
+                                <th class="border-0">
+                                    <i class="bi bi-gear me-1"></i>Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scan in scans %}
+                                <tr class="animate-fade-in" style="animation-delay: {{ loop.index * 0.05 }}s;">
+                                    <td class="fw-bold">#{{ scan.id }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-link-45deg text-muted me-2"></i>
+                                            <span class="text-truncate" style="max-width: 200px;" title="{{ scan.target_url }}">
+                                                {{ scan.target_url }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted">
+                                        {{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}
+                                    </td>
+                                    <td>
+                                        {% if scan.status.value == 'completed' %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>Completed
+                                            </span>
+                                        {% elif scan.status.value == 'running' %}
+                                            <span class="badge bg-info">
+                                                <i class="bi bi-hourglass-split me-1"></i>Running
+                                            </span>
+                                        {% elif scan.status.value == 'pending' %}
+                                            <span class="badge bg-warning">
+                                                <i class="bi bi-clock me-1"></i>Pending
+                                            </span>
+                                        {% elif scan.status.value == 'failed' %}
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle me-1"></i>Failed
+                                            </span>
+                                        {% elif scan.status.value == 'cancelled' %}
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-dash-circle me-1"></i>Cancelled
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-question-circle me-1"></i>{{ scan.status.value.title() }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set vuln_count = scan.vulnerabilities.count() %}
+                                        {% if vuln_count > 0 %}
+                                            <span class="badge bg-warning">{{ vuln_count }}</span>
+                                        {% else %}
+                                            <span class="text-muted">None</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            {% if scan.status.value == 'completed' %}
+                                                <a href="{{ url_for('main.results', scan_id=scan.id) }}" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-file-earmark-text me-1"></i>
+                                                    View Results
+                                                </a>
+                                            {% elif scan.status.value == 'running' or scan.status.value == 'pending' %}
+                                                <a href="{{ url_for('main.scan_status', scan_id=scan.id) }}" class="btn btn-sm btn-info">
+                                                    <i class="bi bi-eye me-1"></i>
+                                                    View Status
+                                                </a>
+                                            {% else %}
+                                                <button class="btn btn-sm btn-outline-secondary" disabled>
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    {{ scan.status.value.title() }}
+                                                </button>
+                                            {% endif %}
+
+                                            <!-- Delete button -->
+                                            <button type="button" class="btn btn-sm btn-outline-danger ms-1"
+                                                    onclick="confirmDelete({{ scan.id }})"
+                                                    title="Delete Scan">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-shield-exclamation text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mt-3">No Security Scans Yet</h4>
+                    <p class="text-muted mb-4">Start your first security assessment to protect your applications</p>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Create Your First Scan
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Refresh dashboard function
+        window.refreshDashboard = function() {
+            location.reload();
+        };
+        
+        // Auto-refresh for running scans
+        function checkRunningScans() {
+            const runningScans = $('.badge:contains("Running")').length;
+            if (runningScans > 0) {
+                setTimeout(function() {
+                    location.reload();
+                }, 10000); // Refresh every 10 seconds if there are running scans
+            }
+        }
+        
+        checkRunningScans();
+    });
+
+    // Delete scan confirmation
+    function confirmDelete(scanId) {
+        if (confirm('Are you sure you want to delete this scan? This action cannot be undone.')) {
+            // Create a form and submit it
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/api/delete-scan/${scanId}`;
+
+            // Add CSRF token if available
+            const csrfToken = document.querySelector('meta[name="csrf-token"]');
+            if (csrfToken) {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrf_token';
+                csrfInput.value = csrfToken.getAttribute('content');
+                form.appendChild(csrfInput);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

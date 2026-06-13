@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}PenetraXploreAI - AI-Powered Security Platform{% endblock %}
+{% block description %}Advanced AI-powered security scanning and vulnerability assessment platform. Protect your web applications with intelligent threat detection.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="animate-slide-up">
+                        Your Personal
+                        <span class="text-gradient">AI Security</span>
+                        Expert
+                    </h1>
+                    <p class="lead animate-slide-up" style="animation-delay: 0.2s;">
+                        Meet Alex, your intelligent cybersecurity companion. Get expert guidance, security insights,
+                        and personalized recommendations from our advanced AI assistant, available 24/7 to help
+                        protect your digital assets.
+                    </p>
+                    <div class="d-flex gap-3 mt-4 animate-slide-up" style="animation-delay: 0.4s;">
+                        <a href="{{ url_for('main.chat') }}" class="btn btn-light btn-lg px-4">
+                            <i class="bi bi-robot me-2"></i>
+                            Meet Alex AI
+                        </a>
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-speedometer2 me-2"></i>
+                            View Dashboard
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="animate-float">
+                        <i class="bi bi-robot" style="font-size: 15rem; color: rgba(255,255,255,0.1);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- AI Assistant Section -->
+<section class="container my-5" id="ai-assistant">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card glass animate-slide-up">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="text-center text-lg-start mb-4 mb-lg-0">
+                                <h2 class="text-gradient mb-3">Meet Alex - Your AI Security Expert</h2>
+                                <p class="lead text-muted mb-4">
+                                    Alex is your intelligent cybersecurity companion, ready to help you with security assessments,
+                                    vulnerability analysis, and expert guidance 24/7.
+                                </p>
+                                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                                    <a href="{{ url_for('main.chat') }}" class="btn btn-primary btn-lg px-4">
+                                        <i class="bi bi-chat-dots me-2"></i>
+                                        Start Chatting
+                                    </a>
+                                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary btn-lg px-4">
+                                        <i class="bi bi-speedometer2 me-2"></i>
+                                        Dashboard
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="text-center">
+                                <div class="position-relative d-inline-block">
+                                    <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center mx-auto animate-float" style="width: 200px; height: 200px;">
+                                        <i class="bi bi-robot text-white" style="font-size: 5rem;"></i>
+                                    </div>
+                                    <div class="position-absolute top-0 start-100 translate-middle">
+                                        <div class="bg-success rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <i class="bi bi-check-lg text-white"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-muted mt-3 mb-0">
+                                    <i class="bi bi-circle-fill text-success me-1" style="font-size: 0.5rem;"></i>
+                                    Alex is online and ready to help
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="text-gradient animate-slide-up">Advanced Security Features</h2>
+        <p class="lead text-muted animate-slide-up" style="animation-delay: 0.1s;">
+            Comprehensive protection powered by cutting-edge AI technology
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-gradient-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-shield-check text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title">Vulnerability Detection</h4>
+                    <p class="card-text text-muted">
+                        Advanced scanning for XSS, SQL Injection, CSRF, and other critical security vulnerabilities
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 animate-slide-up" style="animation-delay: 0.2s;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-gradient-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-robot text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title">AI-Powered Analysis</h4>
+                    <p class="card-text text-muted">
+                        Machine learning algorithms provide intelligent threat assessment and risk prioritization
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 animate-slide-up" style="animation-delay: 0.3s;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-gradient-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-graph-up text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title">Real-time Monitoring</h4>
+                    <p class="card-text text-muted">
+                        Continuous security monitoring with instant alerts for new threats and vulnerabilities
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 animate-slide-up" style="animation-delay: 0.4s;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-gradient-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-file-earmark-text text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title">Detailed Reports</h4>
+                    <p class="card-text text-muted">
+                        Comprehensive security reports with actionable remediation steps and compliance insights
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 animate-slide-up" style="animation-delay: 0.5s;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-gradient-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-tools text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title">Security Tools</h4>
+                    <p class="card-text text-muted">
+                        Integrated security toolkit with network scanning, web analysis, and vulnerability assessment
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 animate-slide-up" style="animation-delay: 0.6s;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-gradient-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-chat-dots text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title">Alex - AI Assistant</h4>
+                    <p class="card-text text-muted">
+                        Meet Alex, your friendly cybersecurity expert! Get personalized guidance, threat analysis, and security recommendations
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="text-gradient animate-slide-up">How Alex AI Works</h2>
+            <p class="lead text-muted animate-slide-up" style="animation-delay: 0.1s;">
+                Your intelligent cybersecurity companion in three simple steps
+            </p>
+        </div>
+
+        <div class="row align-items-center">
+            <div class="col-lg-4 text-center mb-4 mb-lg-0">
+                <div class="animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="position-relative d-inline-block mb-4">
+                        <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px;">
+                            <i class="bi bi-chat-dots text-white" style="font-size: 3rem;"></i>
+                        </div>
+                        <div class="position-absolute top-0 start-100 translate-middle badge bg-danger rounded-pill">1</div>
+                    </div>
+                    <h4 class="text-gradient">Start Conversation</h4>
+                    <p class="text-muted">
+                        Simply chat with Alex about your security concerns, questions, or ask for guidance on cybersecurity best practices.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-center mb-4 mb-lg-0">
+                <div class="animate-slide-up" style="animation-delay: 0.3s;">
+                    <div class="position-relative d-inline-block mb-4">
+                        <div class="bg-gradient-success rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px;">
+                            <i class="bi bi-cpu text-white" style="font-size: 3rem;"></i>
+                        </div>
+                        <div class="position-absolute top-0 start-100 translate-middle badge bg-danger rounded-pill">2</div>
+                    </div>
+                    <h4 class="text-gradient">AI Intelligence</h4>
+                    <p class="text-muted">
+                        Alex processes your questions using advanced AI, providing personalized security insights, recommendations, and expert guidance.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-center">
+                <div class="animate-slide-up" style="animation-delay: 0.5s;">
+                    <div class="position-relative d-inline-block mb-4">
+                        <div class="bg-gradient-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px;">
+                            <i class="bi bi-lightbulb text-white" style="font-size: 3rem;"></i>
+                        </div>
+                        <div class="position-absolute top-0 start-100 translate-middle badge bg-danger rounded-pill">3</div>
+                    </div>
+                    <h4 class="text-gradient">Expert Guidance</h4>
+                    <p class="text-muted">
+                        Get actionable advice, security best practices, and step-by-step guidance tailored to your specific security needs and concerns.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="container my-5 text-center">
+    <div class="animate-slide-up">
+        <h2 class="text-gradient mb-4">Ready to Enhance Your Security Knowledge?</h2>
+        <p class="lead text-muted mb-4">
+            Join thousands of developers and security professionals who trust Alex AI for expert cybersecurity guidance
+        </p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{{ url_for('main.chat') }}" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-robot me-2"></i>
+                Chat with Alex
+            </a>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary btn-lg px-5">
+                <i class="bi bi-speedometer2 me-2"></i>
+                Dashboard
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
